@@ -1,0 +1,10 @@
+{
+  "broker_host": "127.0.0.1",
+  "broker_port": 1883,
+  "door_dashboard_port": 8000,
+  "attacker_console_port": 8001,
+  "seq_window": 32,
+  "challenge_seconds": 10,
+  "auto_relock_seconds": 5,
+  "mosquitto_path": ""
+}

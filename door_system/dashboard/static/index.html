@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Door System · Replay Attack Demo</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4" y="11" width="16" height="10" rx="2"/></svg>
+    <div>
+      <h1>Lab Door System</h1>
+      <p>Replay attack demonstration &amp; prevention</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="demo" role="tab">Live demo</button>
+    <button class="tab" data-tab="activity" role="tab">Activity &amp; alarms <span class="badge" id="alarmBadge" hidden>0</span></button>
+    <button class="tab" data-tab="results" role="tab">Results</button>
+  </nav>
+  <div class="top-actions">
+    <span class="conn" id="conn" title="Connection to the door system"><i></i><span>Connecting…</span></span>
+    <button class="btn ghost" id="resetBtn" title="Clear logs, counters and the lock's memory">Reset demo</button>
+  </div>
+</header>
+
+<main id="tab-demo" class="tabpanel active">
+  <div class="layout">
+    <div class="col-main">
+      <section class="card stage" aria-label="Network">
+        <svg id="net" viewBox="0 64 900 256" role="img" aria-label="Messages moving between the owner's app, the message server, the door lock and the attacker">
+          <g id="links">
+            <line class="link" x1="140" y1="120" x2="450" y2="120"/>
+            <line class="link" x1="450" y1="120" x2="760" y2="120"/>
+            <line class="link listen" id="listenLink" x1="450" y1="120" x2="450" y2="268"/>
+          </g>
+          <g id="packets"></g>
+          <g id="nodes">
+            <g class="node" id="node-owner" transform="translate(140,120)">
+              <rect x="-108" y="-40" width="216" height="80" rx="12"/>
+              <g class="icon" transform="translate(-92,-16)"><rect x="3" y="0" width="18" height="30" rx="3"/><line x1="9" y1="25" x2="15" y2="25"/></g>
+              <text class="node-title" x="-58" y="-6">Owner's App</text>
+              <text class="node-sub" x="-58" y="15" id="ownerSub">Phone</text>
+            </g>
+            <g class="node" id="node-server" transform="translate(450,120)">
+              <rect x="-108" y="-40" width="216" height="80" rx="12"/>
+              <g class="icon" transform="translate(-92,-15)"><rect x="0" y="0" width="24" height="8" rx="2"/><rect x="0" y="11" width="24" height="8" rx="2"/><rect x="0" y="22" width="24" height="8" rx="2"/></g>
+              <text class="node-title" x="-58" y="-6">Message Server</text>
+              <text class="node-sub" x="-58" y="15">Passes messages on</text>
+            </g>
+            <g class="node lock-node" id="node-lock" transform="translate(760,120)">
+              <rect x="-108" y="-40" width="216" height="80" rx="12"/>
+              <g class="icon" transform="translate(-92,-17)"><path id="shackle" d="M6 14V9a6 6 0 0 1 12 0v5"/><rect x="2" y="14" width="20" height="17" rx="3"/></g>
+              <text class="node-title" x="-58" y="-6">Lab Door Lock</text>
+              <text class="node-sub state" x="-58" y="15" id="lockSub">Starting…</text>
+            </g>
+            <g class="node attacker-node offline" id="node-attacker" transform="translate(450,268)">
+              <rect x="-108" y="-40" width="216" height="80" rx="12"/>
+              <g class="icon" transform="translate(-92,-14)"><rect x="2" y="0" width="20" height="15" rx="2"/><path d="M0 20h24l-2 4H2z"/></g>
+              <text class="node-title" x="-58" y="-6">Attacker</text>
+              <text class="node-sub" x="-58" y="15" id="attackerSub">Not connected</text>
+            </g>
+          </g>
+        </svg>
+        <div class="legend" aria-label="Legend">
+          <span><i class="dot owner"></i>Owner's message</span>
+          <span><i class="dot attacker"></i>Attacker's message</span>
+          <span><i class="dot lockmsg"></i>Lock's reply</span>
+          <span><i class="dot copy"></i>Copy received by the attacker</span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="card owner">
+        <h3>Owner's App</h3>
+        <button class="btn primary big wide" id="unlockBtn">Unlock</button>
+        <dl class="facts">
+          <dt>Secret key</dt><dd id="keyFact">Built-in fixed key</dd>
+        </dl>
+      </section>
+
+      <section class="card prot">
+        <h3>Door's protections</h3>
+        <div class="presets" id="presets"></div>
+        <div id="protList"></div>
+      </section>
+
+      <section class="card score">
+        <h3>Scoreboard</h3>
+        <div class="tiles">
+          <div class="tile"><span class="num" id="sOwner">0</span><span class="lbl">Owner got in</span></div>
+          <div class="tile"><span class="num good" id="sBlocked">0</span><span class="lbl">Attacks blocked</span></div>
+          <div class="tile"><span class="num" id="sSucceeded">0</span><span class="lbl">Attacks that got in</span></div>
+          <div class="tile"><span class="num" id="sAlarms">0</span><span class="lbl">Alarms raised</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<main id="tab-activity" class="tabpanel">
+  <div class="row2 page">
+    <section class="card">
+      <h3>Activity</h3>
+      <ol class="feed" id="log"><li class="empty">Nothing yet.</li></ol>
+    </section>
+    <section class="card">
+      <h3>Alarms <span class="muted small">(security monitor)</span></h3>
+      <ol class="feed" id="alerts"><li class="empty">No alarms.</li></ol>
+    </section>
+  </div>
+</main>
+
+<main id="tab-results" class="tabpanel">
+  <div class="results" id="results"><p class="muted">Loading…</p></div>
+</main>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+paho-mqtt>=2.0
+cryptography>=42
+matplotlib>=3.8
