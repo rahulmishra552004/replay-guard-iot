@@ -5,6 +5,6 @@
   "attacker_console_port": 8001,
   "seq_window": 32,
   "challenge_seconds": 10,
-  "auto_relock_seconds": 5,
+  "auto_relock_seconds": 2,
   "mosquitto_path": ""
 }

@@ -19,7 +19,7 @@ DEFAULTS = {
     "attacker_console_port": 8001,
     "seq_window": 32,            # size of the sliding window for message numbers
     "challenge_seconds": 10,     # how long a one-time challenge stays valid
-    "auto_relock_seconds": 5,    # door locks itself again after this long
+    "auto_relock_seconds": 2,    # door locks itself again after this long
     "mosquitto_path": "",        # optional full path to mosquitto(.exe)
 }
 
